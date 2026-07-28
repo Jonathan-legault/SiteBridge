@@ -16,12 +16,15 @@ CREATE TABLE organizations (
 );
 
 CREATE TABLE roles (
-                       id BINARY(16) NOT NULL,
+                       id TINYINT UNSIGNED NOT NULL,
                        name VARCHAR(50) NOT NULL,
                        description VARCHAR(255),
 
-                       CONSTRAINT pk_roles PRIMARY KEY (id),
-                       CONSTRAINT uq_roles_name UNIQUE (name)
+                       CONSTRAINT pk_roles
+                           PRIMARY KEY (id),
+
+                       CONSTRAINT uq_roles_name
+                           UNIQUE (name)
 );
 
 CREATE TABLE users (
@@ -51,9 +54,8 @@ CREATE TABLE users (
 );
 
 CREATE TABLE user_roles (
-
                             user_id BINARY(16) NOT NULL,
-                            role_id BINARY(16) NOT NULL,
+                            role_id TINYINT UNSIGNED NOT NULL,
 
                             CONSTRAINT pk_user_roles
                                 PRIMARY KEY (user_id, role_id),

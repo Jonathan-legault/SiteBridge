@@ -10,7 +10,6 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-
     open-in-view: false
 
   flyway:
@@ -18,3 +17,10 @@ spring:
 
 server:
   port: 8080
+
+sitebridge:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: sitebridge-api
+      access-token-expiration: 3600

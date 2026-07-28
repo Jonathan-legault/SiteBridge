@@ -12,4 +12,8 @@ public interface OrganizationRepository
     Optional<Organization>  findBySlug(String slug);
 
     boolean existsBySlug(String slug);
+
+    boolean existsByNameIgnoreCase(String name);
+
+    boolean existsBySlugIgnoreCase(String slug);
 }

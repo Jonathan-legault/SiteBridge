@@ -1,0 +1,36 @@
+package com.sitebridge.authentication.controller;
+
+import com.sitebridge.authentication.dto.RegisterOrganizationRequest;
+import com.sitebridge.authentication.service.RegistrationService;
+import com.sitebridge.user.entity.User;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+public class AuthenticationController {
+
+    private final RegistrationService registrationService;
+
+    public AuthenticationController(
+            RegistrationService registrationService
+    ) {
+        this.registrationService = registrationService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<Void> registerOrganization(
+            @Valid @RequestBody RegisterOrganizationRequest request
+            ){
+        registrationService.registerOrganization(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .build();
+    }
+}
