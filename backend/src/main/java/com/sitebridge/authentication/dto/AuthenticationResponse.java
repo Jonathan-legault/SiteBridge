@@ -6,8 +6,9 @@ import java.util.UUID;
 public record AuthenticationResponse(
         String accessToken,
         String tokenType,
+        long expiresIn,
         UUID userId,
-        UUID organisationId,
+        UUID organizationId,
         String firstName,
         String lastName,
         String email,

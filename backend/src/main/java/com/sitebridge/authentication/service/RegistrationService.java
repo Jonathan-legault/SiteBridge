@@ -40,7 +40,7 @@ public class RegistrationService {
     @Transactional
     public User registerOrganization(RegisterOrganizationRequest request) {
         String organizationName = request.organizationName().trim();
-        String organizationSlug = request.organizationSlug().trim();
+        String organizationSlug = normalizeSlug(request.organizationSlug());
         String firstName = request.firstName().trim();
         String lastName = request.lastName().trim();
         String email = request.email()
