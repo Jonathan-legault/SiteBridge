@@ -16,4 +16,6 @@ public interface OrganizationRepository
     boolean existsByNameIgnoreCase(String name);
 
     boolean existsBySlugIgnoreCase(String slug);
+
+    boolean existsByCodeIgnoreCase(String code);
 }

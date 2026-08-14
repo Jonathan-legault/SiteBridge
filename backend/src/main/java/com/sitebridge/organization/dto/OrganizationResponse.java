@@ -7,6 +7,7 @@ public record OrganizationResponse(
         UUID id,
         String name,
         String slug,
+        String code,
         Instant createdAt,
         Instant updatedAt
 ) {

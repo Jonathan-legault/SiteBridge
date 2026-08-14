@@ -7,12 +7,15 @@ CREATE TABLE organizations (
                                id BINARY(16) NOT NULL,
                                name VARCHAR(150) NOT NULL,
                                slug VARCHAR(100) NOT NULL,
+                               code VARCHAR(10) NOT NULL,
                                created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
                                updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)
                                    ON UPDATE CURRENT_TIMESTAMP(6),
 
                                CONSTRAINT pk_organizations PRIMARY KEY (id),
-                               CONSTRAINT uq_organizations_slug UNIQUE (slug)
+                               CONSTRAINT uq_organizations_slug UNIQUE (slug),
+                               CONSTRAINT uq_organizations_code UNIQUE (code)
+
 );
 
 CREATE TABLE roles (

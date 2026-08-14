@@ -41,6 +41,9 @@ public class RegistrationService {
     public User registerOrganization(RegisterOrganizationRequest request) {
         String organizationName = request.organizationName().trim();
         String organizationSlug = normalizeSlug(request.organizationSlug());
+        String organizationCode = request.organizationCode()
+                .trim()
+                .toUpperCase(Locale.ROOT);
         String firstName = request.firstName().trim();
         String lastName = request.lastName().trim();
         String email = request.email()
@@ -49,6 +52,7 @@ public class RegistrationService {
 
         validateOrganizationNameAvailable(organizationName);
         validateOrganizationSlugAvailable(organizationSlug);
+        validateOrganizationCodeAvailable(organizationCode);
         validateEmailAvailable(email);
 
         Role administratorRole = roleRepository
@@ -59,7 +63,10 @@ public class RegistrationService {
 
         Organization organization = new Organization(
                 organizationName,
-                organizationSlug
+                organizationSlug,
+                request.organizationCode()
+                        .trim()
+                        .toUpperCase()
         );
 
         Organization savedOrganisation =
@@ -106,5 +113,13 @@ public class RegistrationService {
         return slug
                 .trim()
                 .toLowerCase(Locale.ROOT);
+    }
+
+    private void validateOrganizationCodeAvailable(String code) {
+        if (organizationRepository.existsByCodeIgnoreCase(code)) {
+            throw new DuplicateResourceException(
+                    "An organization with this code already exists."
+            );
+        }
     }
 }

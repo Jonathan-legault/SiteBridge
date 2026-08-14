@@ -27,6 +27,9 @@ public class Organization {
     @Column(name = "slug", nullable = false, unique = true, length = 100)
     private String slug;
 
+    @Column(name = "code", nullable = false, unique = true, length = 10)
+    private String code;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -38,9 +41,11 @@ public class Organization {
     protected Organization() {
     }
 
-    public Organization(String name, String slug) {
+    public Organization(String name, String slug, String code) {
         this.name = name;
         this.slug = slug;
+        this.code = code;
+
     }
 
     public UUID getId() {
@@ -57,6 +62,12 @@ public class Organization {
 
     public String getSlug() {
         return slug;
+    }
+
+    public String getCode() { return code;}
+
+    public void setCode(String code) {
+        this.code = code;
     }
 
     public void setSlug(String slug) {

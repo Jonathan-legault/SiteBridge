@@ -37,14 +37,39 @@ public class OrganizationService {
     }
 
     public OrganizationResponse create(CreateOrganizationRequest request) {
-        if (organizationRepository.existsBySlug(request.slug())) {
+
+        String name = request.name().trim();
+        String slug = request.slug()
+                .trim()
+                .toLowerCase();
+
+        String code = request.code()
+                .trim()
+                .toUpperCase();
+
+        if (organizationRepository.existsBySlugIgnoreCase(slug)) {
             throw new DuplicateResourceException(
                     "An organization with this slug already exists."
             );
         }
 
-        Organization organization =
-                new Organization(request.name(), request.slug());
+        if (organizationRepository.existsByCodeIgnoreCase(code)) {
+            throw new DuplicateResourceException(
+                    "An organization with this code already exists."
+            );
+        }
+
+        if (organizationRepository.existsByNameIgnoreCase(name)) {
+            throw new DuplicateResourceException(
+                    "An organization with this name already exists."
+            );
+        }
+
+        Organization organization = new Organization(
+                name,
+                slug,
+                code
+        );
 
         Organization savedOrganization =
                 organizationRepository.save(organization);
@@ -57,6 +82,7 @@ public class OrganizationService {
                 organization.getId(),
                 organization.getName(),
                 organization.getSlug(),
+                organization.getCode(),
                 organization.getCreatedAt(),
                 organization.getUpdatedAt()
         );
