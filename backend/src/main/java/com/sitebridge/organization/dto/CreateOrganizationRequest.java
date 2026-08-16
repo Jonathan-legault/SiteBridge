@@ -1,5 +1,6 @@
 package com.sitebridge.organization.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -13,13 +14,6 @@ public record CreateOrganizationRequest(
         )
         String name,
 
-        @NotBlank(message = "Organization slug is required.")
-        @Size(
-                max = 100,
-                message = "Organization slug cannot exceed 100 characters."
-        )
-        String slug,
-
         @NotBlank(message = "Organization code is required.")
         @Size(
                 min = 2,
@@ -30,7 +24,28 @@ public record CreateOrganizationRequest(
                 regexp = "^[A-Za-z0-9]+$",
                 message = "Organization code may contain only letters and numbers."
         )
-        String code
+        String code,
+
+        @NotBlank(message = "Organization phone is required.")
+        @Size(
+                max = 50,
+                message = "Organization phone cannot exceed 50 characters."
+        )
+        String mainPhone,
+
+        @NotBlank(message = "Organization email is required.")
+        @Email(message = "Organization email must be valid.")
+        @Size(
+                max = 255,
+                message = "Organization email cannot exceed 255 characters."
+        )
+        String mainEmail,
+
+        @Size(
+                max = 255,
+                message = "Website cannot exceed 255 characters."
+        )
+        String website
 
 ) {
 }

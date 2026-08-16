@@ -4,7 +4,6 @@ package com.sitebridge.organization.controller;
 import com.sitebridge.organization.dto.CreateOrganizationRequest;
 import com.sitebridge.organization.dto.OrganizationResponse;
 import com.sitebridge.organization.dto.UpdateOrganizationRequest;
-import com.sitebridge.organization.entity.Organization;
 import com.sitebridge.organization.service.OrganizationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -49,9 +48,4 @@ public class OrganizationController {
         return organizationService.update(id, request);
     }
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
-        organizationService.delete(id);
-    }
 }

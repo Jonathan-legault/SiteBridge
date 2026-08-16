@@ -37,8 +37,10 @@ class BusinessIdentifierServiceIntegrationTest {
 
         Organization organization = new Organization(
                 "Identifier Test Company",
-                "identifier-test-company",
-                "ITC"
+                "ITC",
+                "403-555-0100",
+                "identifier.test@example.com",
+                null
         );
 
         Organization savedOrganization =
@@ -72,8 +74,10 @@ class BusinessIdentifierServiceIntegrationTest {
 
         Organization organization = new Organization(
                 "Concurrent Test Company",
-                "concurrent-test-company",
-                "CTC"
+                "CTC",
+                "403-555-0101",
+                "concurrent.test@example.com",
+                null
         );
 
         Organization savedOrganization =

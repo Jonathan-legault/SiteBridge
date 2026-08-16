@@ -17,7 +17,6 @@ CREATE TABLE employees (
                            employment_status VARCHAR(30) NOT NULL,
 
                            hire_date DATE NULL,
-                           termination_date DATE NULL,
 
                            created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
                            updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)

@@ -5,17 +5,22 @@
 
 CREATE TABLE organizations (
                                id BINARY(16) NOT NULL,
+
                                name VARCHAR(150) NOT NULL,
-                               slug VARCHAR(100) NOT NULL,
                                code VARCHAR(10) NOT NULL,
+
+                               main_phone VARCHAR(50) NOT NULL,
+                               main_email VARCHAR(255) NOT NULL,
+                               website VARCHAR(255) NULL,
+
+                               status VARCHAR(30) NOT NULL DEFAULT 'ACTIVE',
+
                                created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
                                updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)
                                    ON UPDATE CURRENT_TIMESTAMP(6),
 
                                CONSTRAINT pk_organizations PRIMARY KEY (id),
-                               CONSTRAINT uq_organizations_slug UNIQUE (slug),
-                               CONSTRAINT uq_organizations_code UNIQUE (code)
-
+                               CONSTRAINT uk_organizations_code UNIQUE (code)
 );
 
 CREATE TABLE roles (

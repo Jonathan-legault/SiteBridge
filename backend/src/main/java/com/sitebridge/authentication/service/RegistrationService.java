@@ -1,6 +1,5 @@
 package com.sitebridge.authentication.service;
 
-
 import com.sitebridge.authentication.dto.RegisterOrganizationRequest;
 import com.sitebridge.common.exception.DuplicateResourceException;
 import com.sitebridge.common.exception.ResourceNotFoundException;
@@ -30,7 +29,7 @@ public class RegistrationService {
             UserRepository userRepository,
             RoleRepository roleRepository,
             PasswordEncoder passwordEncoder
-    ){
+    ) {
         this.organizationRepository = organizationRepository;
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -39,41 +38,61 @@ public class RegistrationService {
 
     @Transactional
     public User registerOrganization(RegisterOrganizationRequest request) {
-        String organizationName = request.organizationName().trim();
-        String organizationSlug = normalizeSlug(request.organizationSlug());
-        String organizationCode = request.organizationCode()
-                .trim()
-                .toUpperCase(Locale.ROOT);
-        String firstName = request.firstName().trim();
-        String lastName = request.lastName().trim();
-        String email = request.email()
-                .trim()
-                .toLowerCase(Locale.ROOT);
+
+        String organizationName =
+                request.organizationName().trim();
+
+        String organizationCode =
+                request.organizationCode()
+                        .trim()
+                        .toUpperCase(Locale.ROOT);
+
+        String organizationPhone =
+                request.organizationPhone().trim();
+
+        String organizationEmail =
+                request.organizationEmail()
+                        .trim()
+                        .toLowerCase(Locale.ROOT);
+
+        String website = normalizeOptional(request.website());
+
+        String firstName =
+                request.firstName().trim();
+
+        String lastName =
+                request.lastName().trim();
+
+        String email =
+                request.email()
+                        .trim()
+                        .toLowerCase(Locale.ROOT);
 
         validateOrganizationNameAvailable(organizationName);
-        validateOrganizationSlugAvailable(organizationSlug);
         validateOrganizationCodeAvailable(organizationCode);
         validateEmailAvailable(email);
 
         Role administratorRole = roleRepository
                 .findByName(RoleName.ORGANIZATION_ADMIN)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Required role ORGANIZATION_ADMIN was not found."
-                ));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Required role ORGANIZATION_ADMIN was not found."
+                        )
+                );
 
         Organization organization = new Organization(
                 organizationName,
-                organizationSlug,
-                request.organizationCode()
-                        .trim()
-                        .toUpperCase()
+                organizationCode,
+                organizationPhone,
+                organizationEmail,
+                website
         );
 
-        Organization savedOrganisation =
+        Organization savedOrganization =
                 organizationRepository.save(organization);
 
         User user = new User(
-                savedOrganisation,
+                savedOrganization,
                 firstName,
                 lastName,
                 email,
@@ -85,23 +104,8 @@ public class RegistrationService {
         return userRepository.save(user);
     }
 
-    private void validateOrganizationNameAvailable(String name) {
-        if (organizationRepository.existsByNameIgnoreCase(name)) {
-            throw new DuplicateResourceException(
-                    "An organization with this name already exists."
-            );
-        }
-    }
-
-    private void validateOrganizationSlugAvailable(String slug) {
-        if (organizationRepository.existsBySlugIgnoreCase(slug)) {
-            throw new DuplicateResourceException(
-                    "An organization with this slug already exists."
-            );
-        }
-    }
-
     private void validateEmailAvailable(String email) {
+
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new DuplicateResourceException(
                     "A user with this email already exists."
@@ -109,16 +113,33 @@ public class RegistrationService {
         }
     }
 
-    private String normalizeSlug(String slug) {
-        return slug
-                .trim()
-                .toLowerCase(Locale.ROOT);
-    }
-
     private void validateOrganizationCodeAvailable(String code) {
+
         if (organizationRepository.existsByCodeIgnoreCase(code)) {
             throw new DuplicateResourceException(
                     "An organization with this code already exists."
+            );
+        }
+    }
+
+    private String normalizeOptional(String value) {
+
+        if (value == null) {
+            return null;
+        }
+
+        String trimmed = value.trim();
+
+        return trimmed.isEmpty()
+                ? null
+                : trimmed;
+    }
+
+    private void validateOrganizationNameAvailable(String name) {
+
+        if (organizationRepository.existsByNameIgnoreCase(name)) {
+            throw new DuplicateResourceException(
+                    "An organization with this name already exists."
             );
         }
     }

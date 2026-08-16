@@ -10,6 +10,7 @@ import com.sitebridge.organization.repository.OrganizationRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -17,11 +18,14 @@ public class OrganizationService {
 
     private final OrganizationRepository organizationRepository;
 
-    public OrganizationService(OrganizationRepository organizationRepository) {
+    public OrganizationService(
+            OrganizationRepository organizationRepository
+    ) {
         this.organizationRepository = organizationRepository;
     }
 
-    public List<OrganizationResponse> findAll(){
+    public List<OrganizationResponse> findAll() {
+
         return organizationRepository.findAll()
                 .stream()
                 .map(this::toResponse)
@@ -29,27 +33,44 @@ public class OrganizationService {
     }
 
     public OrganizationResponse findById(UUID id) {
-        Organization organization = organizationRepository.findById(id)
+
+        Organization organization = organizationRepository
+                .findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Organization not found."));
+                        new ResourceNotFoundException(
+                                "Organization not found."
+                        )
+                );
 
         return toResponse(organization);
     }
 
-    public OrganizationResponse create(CreateOrganizationRequest request) {
+    public OrganizationResponse create(
+            CreateOrganizationRequest request
+    ) {
 
-        String name = request.name().trim();
-        String slug = request.slug()
-                .trim()
-                .toLowerCase();
+        String name =
+                request.name().trim();
 
-        String code = request.code()
-                .trim()
-                .toUpperCase();
+        String code =
+                request.code()
+                        .trim()
+                        .toUpperCase(Locale.ROOT);
 
-        if (organizationRepository.existsBySlugIgnoreCase(slug)) {
+        String mainPhone =
+                request.mainPhone().trim();
+
+        String mainEmail =
+                request.mainEmail()
+                        .trim()
+                        .toLowerCase(Locale.ROOT);
+
+        String website =
+                normalizeOptional(request.website());
+
+        if (organizationRepository.existsByNameIgnoreCase(name)) {
             throw new DuplicateResourceException(
-                    "An organization with this slug already exists."
+                    "An organization with this name already exists."
             );
         }
 
@@ -59,16 +80,12 @@ public class OrganizationService {
             );
         }
 
-        if (organizationRepository.existsByNameIgnoreCase(name)) {
-            throw new DuplicateResourceException(
-                    "An organization with this name already exists."
-            );
-        }
-
         Organization organization = new Organization(
                 name,
-                slug,
-                code
+                code,
+                mainPhone,
+                mainEmail,
+                website
         );
 
         Organization savedOrganization =
@@ -77,36 +94,33 @@ public class OrganizationService {
         return toResponse(savedOrganization);
     }
 
-    private OrganizationResponse toResponse(Organization organization) {
-        return new OrganizationResponse(
-                organization.getId(),
-                organization.getName(),
-                organization.getSlug(),
-                organization.getCode(),
-                organization.getCreatedAt(),
-                organization.getUpdatedAt()
-        );
-    }
-
     public OrganizationResponse update(
             UUID id,
             UpdateOrganizationRequest request
     ) {
-        Organization organization= organizationRepository.findById(id)
+
+        Organization organization = organizationRepository
+                .findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Organization not found."));
+                        new ResourceNotFoundException(
+                                "Organization not found."
+                        )
+                );
 
-        boolean slugChanged =
-                !organization.getSlug().equals(request.slug());
+        String mainPhone =
+                request.mainPhone().trim();
 
-        if (slugChanged && organizationRepository.existsBySlug(request.slug())) {
-            throw new DuplicateResourceException(
-                    "An organization with this slug already exists."
-            );
-        }
+        String mainEmail =
+                request.mainEmail()
+                        .trim()
+                        .toLowerCase(Locale.ROOT);
 
-        organization.setName(request.name());;
-        organization.setSlug(request.slug());
+        String website =
+                normalizeOptional(request.website());
+
+        organization.setMainPhone(mainPhone);
+        organization.setMainEmail(mainEmail);
+        organization.setWebsite(website);
 
         Organization updatedOrganization =
                 organizationRepository.save(organization);
@@ -114,11 +128,33 @@ public class OrganizationService {
         return toResponse(updatedOrganization);
     }
 
-    public void delete(UUID id) {
-        Organization organization = organizationRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Organization not found"));
+    private OrganizationResponse toResponse(
+            Organization organization
+    ) {
 
-        organizationRepository.delete(organization);
+        return new OrganizationResponse(
+                organization.getId(),
+                organization.getName(),
+                organization.getCode(),
+                organization.getMainPhone(),
+                organization.getMainEmail(),
+                organization.getWebsite(),
+                organization.getStatus(),
+                organization.getCreatedAt(),
+                organization.getUpdatedAt()
+        );
+    }
+
+    private String normalizeOptional(String value) {
+
+        if (value == null) {
+            return null;
+        }
+
+        String trimmed = value.trim();
+
+        return trimmed.isEmpty()
+                ? null
+                : trimmed;
     }
 }
